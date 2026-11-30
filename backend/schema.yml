@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: Divaro API
+  version: 1.0.0
+  description: REST API for classified ads platform
+paths:
+  /api/health/:
+    get:
+      operationId: health_retrieve
+      tags:
+      - System
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+          description: ''
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        message:
+          type: string
+      required:
+      - message
+      - status
