@@ -163,7 +163,39 @@ class AdDetailAPIView(APIView):
             delete_file_after_commit(gallery_image.image)
         
         ad.delete()
-        return Response(
-                    {"message":"Ad has been deleted successfully"},
-                    status=status.HTTP_204_NO_CONTENT
-                )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdImageCreateAPIView(APIView):
+    parser_classes = [MultiPartParser,FormParser]
+    
+    @extend_schema(
+        tags=["Gallery"],
+        summary="Upload gallery images",
+        request={"multipart/form-data": GalleryUploadSerializer,},
+        responses={
+            201:AdImageSerializer,
+            400:OpenApiResponse(description="Invalid image data"),
+            404:OpenApiResponse(description="Advertisement not found"),
+        },
+    )
+    
+    @transaction.atomic
+    def post(self, request, pk):
+        ad = get_object_or_404(
+            Ad.objects.select_for_update(),
+            pk=pk
+        )
+        serializer = GalleryUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        uploaded_images = serializer.validated_data["images"]
+        created_images = []
+        
+        for image in uploaded_images:
+            ad_image = AdImage.objects.create(ad=ad,image=image)
+            created_images.append(ad_image)
+        
+        response_serializer = AdImageSerializer(created_images,many=True)
+        return Response(response_serializer.data,status=status.HTTP_201_CREATED)
+
+
