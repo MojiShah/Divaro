@@ -26,6 +26,8 @@ from .serializers import (
 )
 
 # Create your views here.
+
+# ==================================================  API Health =================================================
 class HealthResponseSerializer(serializers.Serializer):
     status = serializers.CharField()
     message = serializers.CharField()
@@ -45,6 +47,8 @@ class HealthAPIView(APIView):
             ,status=status.HTTP_200_OK
         )
 
+
+# ================================================== ADS API  =================================================
 
 class AdListCreateAPIView(APIView):
     parser_classes = [JSONParser,MultiPartParser,FormParser]
@@ -166,6 +170,7 @@ class AdDetailAPIView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+# ============================================== ADS GALLERY API  ===========================================
 class AdImageCreateAPIView(APIView):
     parser_classes = [MultiPartParser,FormParser]
     
@@ -197,5 +202,29 @@ class AdImageCreateAPIView(APIView):
         
         response_serializer = AdImageSerializer(created_images,many=True)
         return Response(response_serializer.data,status=status.HTTP_201_CREATED)
+
+
+class AdImageDeleteAPIView(APIView):
+    
+    @extend_schema(
+        tags=["Gallery"],
+        summary="Delete a gallery image",
+        responses={
+            204:None,
+            404:OpenApiResponse(description="Advertisement or image not found")
+        },
+    )
+    
+    @transaction.atomic
+    def delete(self,request,pk,image_id):
+        ad = get_object_or_404(
+            Ad.objects.select_for_update(),
+            pk=pk
+        )
+        gallery_image = get_object_or_404(AdImage,pk=image_id,ad=ad)
+        delete_file_after_commit(gallery_image.image)
+        gallery_image.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 
