@@ -4,6 +4,203 @@ info:
   version: 1.0.0
   description: REST API for classified ads platform
 paths:
+  /api/ads/:
+    get:
+      operationId: ads_list
+      summary: Get all advertisements
+      tags:
+      - Advertisements
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdList'
+          description: ''
+    post:
+      operationId: ads_create
+      summary: Create an advertisement
+      tags:
+      - Advertisements
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdWriteRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdDetail'
+          description: ''
+        '400':
+          description: Invalid advertisement data
+  /api/ads/{id}/:
+    get:
+      operationId: ads_retrieve
+      summary: Get advertisement details
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Advertisements
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdDetail'
+          description: ''
+        '404':
+          description: Advertisement not found
+    put:
+      operationId: ads_update
+      summary: Fully update an advertisement
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Advertisements
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdWriteRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdDetail'
+          description: ''
+        '400':
+          description: Invalid advertisement data
+        '404':
+          description: Advertisement not found
+    patch:
+      operationId: ads_partial_update
+      summary: Partially update an advertisement
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Advertisements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdWriteRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdDetail'
+          description: ''
+        '400':
+          description: Invalid advertisement data
+        '404':
+          description: Advertisement not found
+    delete:
+      operationId: ads_destroy
+      summary: Delete an advertisement
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Advertisements
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+        '404':
+          description: Advertisement not found
+  /api/ads/{id}/images/:
+    post:
+      operationId: ads_images_create
+      summary: Upload gallery images
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Gallery
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GalleryUploadRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdImage'
+          description: ''
+        '400':
+          description: Invalid image data
+        '404':
+          description: Advertisement not found
+  /api/ads/{id}/images/{image_id}/:
+    delete:
+      operationId: ads_images_destroy
+      summary: Delete a gallery image
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: image_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Gallery
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+        '404':
+          description: Advertisement or image not found
   /api/health/:
     get:
       operationId: health_retrieve
@@ -20,6 +217,129 @@ paths:
           description: ''
 components:
   schemas:
+    AdDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        price:
+          type: integer
+          readOnly: true
+        featured_image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - description
+      - featured_image
+      - id
+      - images
+      - price
+      - title
+      - updated_at
+    AdImage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - image
+    AdList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        price:
+          type: integer
+          readOnly: true
+        featured_image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - featured_image
+      - id
+      - price
+      - title
+    AdWriteRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+        price:
+          type: integer
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        featured_image:
+          type: string
+          format: binary
+      required:
+      - description
+      - featured_image
+      - price
+      - title
+    GalleryUploadRequest:
+      type: object
+      properties:
+        images:
+          type: array
+          items:
+            type: string
+            format: binary
+          writeOnly: true
+          maxItems: 5
+      required:
+      - images
     HealthResponse:
       type: object
       properties:
@@ -30,3 +350,21 @@ components:
       required:
       - message
       - status
+    PatchedAdWriteRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+        price:
+          type: integer
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        featured_image:
+          type: string
+          format: binary

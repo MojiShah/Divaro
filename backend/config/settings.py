@@ -163,14 +163,10 @@ REST_FRAMEWORK = {
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Divaro API",
-
     "DESCRIPTION": "REST API for classified ads platform",
-
     "VERSION": "1.0.0",
-
     "SERVE_INCLUDE_SCHEMA": False,
-
     "SWAGGER_UI_DIST": "SIDECAR",
-
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "COMPONENT_SPLIT_REQUEST": True,
 }
