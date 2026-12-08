@@ -101,7 +101,7 @@ class AdDetailAPIView(APIView):
         return Response(serializer.data,status=status.HTTP_200_OK)
     
     @transaction.atomic
-    def _updata(self,request,pk,partial=False):
+    def _update(self,request,pk,partial=False):
         ad = get_object_or_404(
             Ad.objects.select_for_update(),
             pk=pk,
@@ -129,7 +129,7 @@ class AdDetailAPIView(APIView):
     )
     
     def put(self,request,pk):
-        return self._updata(request,pk,partial=False)
+        return self._update(request,pk,partial=False)
     
     @extend_schema(
         tags=["Advertisements"],
@@ -146,17 +146,18 @@ class AdDetailAPIView(APIView):
     )
     
     def patch(self,request,pk):
-        return self._updata(request,pk,partial=True)
+        return self._update(request,pk,partial=True)
     
     @extend_schema(
         tags=["Advertisements"],
         summary="Delete an advertisement",
         responses={
-            200:None,
+            204:None,
             404:OpenApiResponse(description="Advertisement not found")
         },
     )
     
+    @transaction.atomic
     def delete(self, request, pk):
         ad = get_object_or_404(
             Ad.objects.select_for_update(),
@@ -179,7 +180,7 @@ class AdImageCreateAPIView(APIView):
         summary="Upload gallery images",
         request={"multipart/form-data": GalleryUploadSerializer,},
         responses={
-            201:AdImageSerializer,
+            201:AdImageSerializer(many=True),
             400:OpenApiResponse(description="Invalid image data"),
             404:OpenApiResponse(description="Advertisement not found"),
         },
@@ -225,6 +226,7 @@ class AdImageDeleteAPIView(APIView):
         delete_file_after_commit(gallery_image.image)
         gallery_image.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 
 

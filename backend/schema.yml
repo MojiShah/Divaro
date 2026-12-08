@@ -142,7 +142,7 @@ paths:
       security:
       - {}
       responses:
-        '200':
+        '204':
           description: No response body
         '404':
           description: Advertisement not found
@@ -171,7 +171,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AdImage'
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdImage'
           description: ''
         '400':
           description: Invalid image data

@@ -1,48 +1,19 @@
-interface IHealthResponse {
-  status:string;
-  message:string;
-}
+import Link from "next/link";
+import Image from "next/image";
+import { readAds, number, date, type Ad } from "@/lib/ads";
 
-async function getHealth(): Promise <IHealthResponse | null> {
-  try {
-    const response = await fetch(`${process.env.API_URL}/health/`,{cache:"no-store"})
-
-    if (!response.ok)
-      return null
-
-    return response.json()
-  } catch (error) {
-    return null
-  }
-}
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
-
-  const health = await getHealth()
-  return (
-   <main className="min-h-screen bg-stone-100 flex items-center justify-center p-6">
-      <section className="bg-white border border-stone-200 rounded-3xl p-10 max-w-lg w-full text-center shadow-sm">
-
-        <span className="text-red-700 text-5xl font-bold">دیوارو</span>
-        <h1 className="text-stone-900 text-2xl font-bold mt-6">سامانه آگهی آنلاین</h1>
-        <p className="text-stone-500 mt-3">اولین نسخه پروژه فول‌استک دیوارو</p>
-
-        <div className={`mt-8 rounded-xl p-4 ${
-          health?.status === "ok" ? 
-            "bg-emerald-50 text-emerald-700" :
-            "bg-red-50 text-red-700"
-          }`}
-        >
-            {health?.status === "ok"
-            ? "اتصال به بک‌اند برقرار است"
-            : "اتصال به بک‌اند برقرار نیست"}
-        </div>
-
-        <p className="text-stone-400 text-sm mt-6">
-          Version 0.1.0
-        </p>
-
-      </section>
-   </main>
-  );
+  const ads = await readAds<Ad[]>("/ads/");
+  return <>
+    <div className="heading"><h1>تازه‌ترین آگهی‌ها</h1><span>{number.format(ads.length)} آگهی</span></div>
+    {ads.length === 0 && <p className="empty">هنوز آگهی‌ای منتشر نشده است.</p>}
+    <div className="grid">{ads.map(ad =>
+      <Link href={`/ads/${ad.id}`} key={ad.id} className="card">
+        <div className="cover"><Image unoptimized fill sizes="(max-width: 650px) 100vw, 33vw" src={ad.featured_image} alt={ad.title}/></div>
+        <div className="caption"><time dateTime={ad.created_at}>{date.format(new Date(ad.created_at))}</time>
+        <h2>{ad.title}</h2><div className="price">{number.format(ad.price)} <small>تومان</small><span aria-hidden="true">↙</span></div></div>
+      </Link>)}</div>
+  </>;
 }

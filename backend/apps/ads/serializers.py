@@ -9,10 +9,10 @@ MAX_PRICE = 9_007_199_254_740_991
 def validate_uploaded_image(image):
     
     if image.size > MAX_IMAGE_SIZE:
-        return serializers.ValidationError("Image size must not exceed 5 MB.")
+        raise serializers.ValidationError("Image size must not exceed 5 MB.")
     
     if image.image.format not in ALLOWED_IMAGE_FORMATS:
-        return serializers.ValidationError( "Only JPEG, PNG and WEBP images are allowed.")
+        raise serializers.ValidationError( "Only JPEG, PNG and WEBP images are allowed.")
     
     return image
 
@@ -59,3 +59,4 @@ class GalleryUploadSerializer(serializers.Serializer):
         max_length = 5,
         write_only = True
     )
+

@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
+import Link from "next/link";
 import "./globals.css";
 
+export const metadata = { title: "دیوارو | بازار آگهی‌ها", description: "آگهی‌های دیوارو با عکس، قیمت و توضیحات" };
 
-export const metadata: Metadata = {
-  title: "دیوارو | سامانه آگهی آنلاین",
-  description: "مشاهده جدیدترین آگهی‌ها در دیوارو",
-};
-
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  return (
-    <html lang="fa" dir="rtl">
-      <body>{children}</body>
-    </html>
-  );
+export default function RootLayout({ children }: {children: React.ReactNode}) {
+  return <html lang="fa" dir="rtl"><body>
+    <header><div className="bar"><Link className="brand" href="/">دیوارو<span>●</span></Link>
+    <Link href="/" className="nav">بازار آگهی‌ها</Link></div></header>
+    <main>{children}</main>
+  </body></html>;
 }
